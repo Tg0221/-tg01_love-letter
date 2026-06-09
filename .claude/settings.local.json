@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(node -e \"const fs = require\\('fs'\\); const j = JSON.parse\\(fs.readFileSync\\('.claude/settings.json','utf8'\\)\\); console.log\\('JSON 语法正确'\\); console.log\\('Hook 名称:', j.hooks.Stop[0].hooks[0].name\\);\")"
-    ]
-  }
-}
