@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 近10年年度爆火歌曲 | 2016-2025</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: rgba(255,255,255,0.04);
+    --accent: #1db954;
+    --gold: #ffd700;
+    --text: #e0e0e0;
+    --sub: #999;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== 背景粒子 ===== */
+  canvas#bgCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== 主容器 ===== */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  /* ===== 头部 ===== */
+  .header {
+    text-align: center;
+    padding: 4rem 0 3rem;
+  }
+  .header .icon {
+    font-size: 4rem;
+    display: block;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  .header h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin-top: 1rem;
+    background: linear-gradient(135deg, #1db954, #1ed760, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.05em;
+  }
+  .header .sub {
+    color: var(--sub);
+    margin-top: 0.8rem;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+  }
+
+  /* ===== 年份分组 ===== */
+  .year-section {
+    margin-bottom: 2rem;
+  }
+  .year-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    background: linear-gradient(135deg, rgba(29,185,84,0.15), rgba(255,215,0,0.1));
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--accent);
+  }
+  .year-badge .fire {
+    font-size: 1.4rem;
+  }
+
+  /* ===== 歌曲卡片网格 ===== */
+  .song-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .song-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    backdrop-filter: blur(10px);
+  }
+  .song-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    background: rgba(29,185,84,0.08);
+    box-shadow: 0 12px 40px rgba(29,185,84,0.12);
+  }
+  .song-card:active {
+    transform: scale(0.97);
+  }
+
+  /* 序号 */
+  .song-rank {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent);
+    opacity: 0.5;
+    min-width: 32px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .song-card:nth-child(1) .song-rank { opacity: 1; color: var(--gold); }
+  .song-card:nth-child(2) .song-rank { opacity: 0.85; color: #c0c0c0; }
+  .song-card:nth-child(3) .song-rank { opacity: 0.7; color: #cd7f32; }
+
+  /* 专辑封面占位 */
+  .cover-placeholder {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, rgba(29,185,84,0.2), rgba(255,215,0,0.15));
+    transition: transform 0.3s;
+  }
+  .song-card:hover .cover-placeholder {
+    transform: rotate(5deg) scale(1.08);
+  }
+
+  .song-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .song-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.03em;
+  }
+  .song-artist {
+    font-size: 0.85rem;
+    color: var(--sub);
+    margin-top: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.15em 0.5em;
+    border-radius: 4px;
+    margin-top: 0.3rem;
+    background: rgba(255,215,0,0.12);
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .play-icon {
+    font-size: 1.4rem;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .song-card:hover .play-icon {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ===== 底部 ===== */
+  .footer {
+    text-align: center;
+    padding: 3rem 0 1rem;
+    color: var(--sub);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+  .footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 600px) {
+    .container { padding: 2rem 0.8rem 3rem; }
+    .song-grid { grid-template-columns: 1fr; }
+    .header { padding: 2rem 0 2rem; }
+    .header .icon { font-size: 3rem; }
+  }
+
+  /* ===== 滚动浮现动画 ===== */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== 音乐可视化条（装饰） ===== */
+  .equalizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 20px;
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .song-card:hover .equalizer {
+    opacity: 0.7;
+  }
+  .equalizer .bar {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: eq 0.8s ease-in-out infinite alternate;
+  }
+  .equalizer .bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+  .equalizer .bar:nth-child(2) { height: 16px; animation-delay: 0.15s; }
+  .equalizer .bar:nth-child(3) { height: 8px; animation-delay: 0.3s; }
+  .equalizer .bar:nth-child(4) { height: 20px; animation-delay: 0.45s; }
+  .equalizer .bar:nth-child(5) { height: 12px; animation-delay: 0.6s; }
+  @keyframes eq {
+    from { transform: scaleY(0.4); }
+    to { transform: scaleY(1); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="container">
+
+  <!-- 头部 -->
+  <div class="header">
+    <span class="icon">🎧</span>
+    <h1>近10年年度爆火歌曲</h1>
+    <p class="sub">2016 — 2025 · 每年最具代表性的热门金曲</p>
+  </div>
+
+  <!-- 歌曲列表由 JS 动态渲染 -->
+  <div id="songList"></div>
+
+  <!-- 底部 -->
+  <div class="footer">
+    <p>🎵 点击任意歌曲卡片 → 在新标签页打开 YouTube 搜索播放</p>
+    <p style="margin-top:0.5rem;">数据整理自历年音乐榜单 · 仅供个人娱乐</p>
+  </div>
+
+</div>
+
+<script>
+// ==================== 背景粒子系统 ====================
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let w, h, particles = [];
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class NoteParticle {
+  constructor() {
+    this.reset(true);
+  }
+  reset(init) {
+    this.x = Math.random() * w;
+    this.y = init ? Math.random() * h : -20;
+    this.size = Math.random() * 3 + 1;
+    this.speedY = Math.random() * 0.3 + 0.15;
+    this.speedX = (Math.random() - 0.5) * 0.2;
+    this.opacity = Math.random() * 0.3 + 0.1;
+    this.note = ['♪','♫','♩','♬','🎵'][Math.floor(Math.random() * 5)];
+    this.isNote = Math.random() < 0.15;
+  }
+  update() {
+    this.y += this.speedY;
+    this.x += this.speedX;
+    if (this.y > h + 30) this.reset(false);
+    if (this.x < -30) this.x = w + 30;
+    if (this.x > w + 30) this.x = -30;
+  }
+  draw() {
+    if (this.isNote) {
+      ctx.font = `${this.size * 6}px sans-serif`;
+      ctx.fillStyle = `rgba(29,185,84,${this.opacity})`;
+      ctx.fillText(this.note, this.x, this.y);
+    } else {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,215,0,${this.opacity})`;
+      ctx.fill();
+    }
+  }
+}
+
+for (let i = 0; i < 60; i++) particles.push(new NoteParticle());
+
+function animate() {
+  ctx.clearRect(0, 0, w, h);
+  particles.forEach(p => { p.update(); p.draw(); });
+
+  // 连线
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(29,185,84,${0.04 * (1 - dist / 100)})`;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ==================== 歌曲数据 ====================
+const songsByYear = [
+  {
+    year: 2025,
+    songs: [
+      { title: 'Die With A Smile', artist: 'Lady Gaga & Bruno Mars', tag: '全球年度金曲' },
+      { title: 'Not Like Us', artist: 'Kendrick Lamar', tag: '格莱美年度制作' },
+      { title: 'APT.', artist: 'ROSÉ & Bruno Mars', tag: '全球洗脑神曲' },
+      { title: 'BIRDS OF A FEATHER', artist: 'Billie Eilish', tag: '公告牌年终前十' },
+      { title: '跳楼机', artist: 'LBI利比', tag: '国内年度热单' },
+      { title: '小美满', artist: '周深', tag: '影视OST爆款' },
+    ]
+  },
+  {
+    year: 2024,
+    songs: [
+      { title: 'Beautiful Things', artist: 'Benson Boone', tag: '全球流媒体冠军' },
+      { title: 'Espresso', artist: 'Sabrina Carpenter', tag: '夏日全球国歌' },
+      { title: 'Lose Control', artist: 'Teddy Swims', tag: '霸榜数十周' },
+      { title: '小美满', artist: '周深', tag: '热辣滚烫OST' },
+      { title: '离别开出花', artist: '就是南方凯', tag: '全网播放破百亿' },
+      { title: '若月亮没来', artist: '王宇宙Leto & 乔浚丞', tag: '抖音年度神曲' },
+    ]
+  },
+  {
+    year: 2023,
+    songs: [
+      { title: 'Flowers', artist: 'Miley Cyrus', tag: '格莱美年度制作' },
+      { title: 'Kill Bill', artist: 'SZA', tag: '全球R&B年度热单' },
+      { title: 'Cruel Summer', artist: 'Taylor Swift', tag: '时代巡演效应' },
+      { title: '乌梅子酱', artist: '李荣浩', tag: '全网翻唱热潮' },
+      { title: '爱如火', artist: '那艺娜', tag: '年度土味神曲' },
+      { title: '向云端', artist: '黄绮珊 & 海洋Bo', tag: '抖音现象级单曲' },
+    ]
+  },
+  {
+    year: 2022,
+    songs: [
+      { title: 'As It Was', artist: 'Harry Styles', tag: '全球年度冠军单曲' },
+      { title: 'Anti-Hero', artist: 'Taylor Swift', tag: '公告牌年终冠军' },
+      { title: 'Unholy', artist: 'Sam Smith & Kim Petras', tag: '格莱美最佳流行' },
+      { title: '孤勇者', artist: '陈奕迅', tag: '现象级国民热歌' },
+      { title: '起风了 (重燃版)', artist: '买辣椒也用券', tag: '二次翻红全网刷屏' },
+      { title: '雪 Distance', artist: 'Capper & 罗言', tag: '说唱年度热单' },
+    ]
+  },
+  {
+    year: 2021,
+    songs: [
+      { title: 'Stay', artist: 'The Kid LAROI & Justin Bieber', tag: '全球年度冠军' },
+      { title: "Driver's License", artist: 'Olivia Rodrigo', tag: '打破流媒体纪录' },
+      { title: 'Easy On Me', artist: 'Adele', tag: '全球现象级回归' },
+      { title: '星辰大海', artist: '黄霄雲', tag: '国民励志大热歌' },
+      { title: '踏山河', artist: '是七叔呢', tag: '抖音年度播放冠军' },
+      { title: '错位时空', artist: '艾辰', tag: '国风年度爆款' },
+    ]
+  },
+  {
+    year: 2020,
+    songs: [
+      { title: 'Blinding Lights', artist: 'The Weeknd', tag: '公告牌历史总榜第一' },
+      { title: 'Dynamite', artist: 'BTS (防弹少年团)', tag: 'K-Pop全球破圈' },
+      { title: "Don't Start Now", artist: 'Dua Lipa', tag: '舞曲复兴代表' },
+      { title: '少年', artist: '梦然', tag: '全网正能量神曲' },
+      { title: 'Mojito', artist: '周杰伦', tag: '年度华语销量冠军' },
+      { title: '飞鸟和蝉', artist: '任然', tag: '年度最热影视OST' },
+    ]
+  },
+  {
+    year: 2019,
+    songs: [
+      { title: 'Old Town Road', artist: 'Lil Nas X ft. Billy Ray Cyrus', tag: '史上最长连冠' },
+      { title: 'Bad Guy', artist: 'Billie Eilish', tag: '格莱美大满贯' },
+      { title: 'Señorita', artist: 'Shawn Mendes & Camila Cabello', tag: '全球年度对唱' },
+      { title: '野狼Disco', artist: '宝石Gem', tag: '年度现象级神曲' },
+      { title: '芒种', artist: '音阙诗听 / 赵方婧', tag: '古风年度代表' },
+      { title: '你的答案', artist: '阿冗', tag: '抖音年度BGM' },
+    ]
+  },
+  {
+    year: 2018,
+    songs: [
+      { title: "God's Plan", artist: 'Drake', tag: '全球年度冠军' },
+      { title: 'Shallow', artist: 'Lady Gaga & Bradley Cooper', tag: '奥斯卡最佳原创' },
+      { title: 'Thank U, Next', artist: 'Ariana Grande', tag: '流媒体纪录粉碎机' },
+      { title: '体面', artist: '于文文', tag: '前任3 OST全民传唱' },
+      { title: '卡路里', artist: '火箭少女101', tag: '年度洗脑女团舞曲' },
+      { title: '年少有为', artist: '李荣浩', tag: '华语年度口碑热歌' },
+    ]
+  },
+  {
+    year: 2017,
+    songs: [
+      { title: 'Shape of You', artist: 'Ed Sheeran', tag: 'Spotify历史播放冠军' },
+      { title: 'Despacito', artist: 'Luis Fonsi ft. Daddy Yankee', tag: '全球拉丁风暴' },
+      { title: 'Humble', artist: 'Kendrick Lamar', tag: '格莱美最佳说唱' },
+      { title: '消愁', artist: '毛不易', tag: '明日之子年度金曲' },
+      { title: '凉凉', artist: '杨宗纬 & 张碧晨', tag: '三生三世OST' },
+      { title: '追光者', artist: '岑宁儿', tag: '青春剧OST代表' },
+    ]
+  },
+  {
+    year: 2016,
+    songs: [
+      { title: 'Closer', artist: 'The Chainsmokers ft. Halsey', tag: '全球年度冠军' },
+      { title: 'Sorry', artist: 'Justin Bieber', tag: '全球流行标杆' },
+      { title: 'One Dance', artist: 'Drake ft. Wizkid & Kyla', tag: '流媒体破纪录' },
+      { title: '告白气球', artist: '周杰伦', tag: '华语年度销量冠军' },
+      { title: '演员', artist: '薛之谦', tag: '华语现象级热歌' },
+      { title: 'Faded', artist: 'Alan Walker', tag: '全球电音年度神曲' },
+    ]
+  },
+];
+
+// ==================== 渲染歌曲列表 ====================
+const songList = document.getElementById('songList');
+
+songsByYear.forEach(({ year, songs }) => {
+  const section = document.createElement('div');
+  section.className = 'year-section fade-up';
+
+  const grid = songs.map((song, i) => `
+    <a class="song-card"
+       href="https://www.youtube.com/results?search_query=${encodeURIComponent(song.artist + ' ' + song.title)}"
+       target="_blank"
+       rel="noopener"
+       title="点击在 YouTube 搜索: ${song.artist} - ${song.title}">
+      <span class="song-rank">${i + 1}</span>
+      <div class="cover-placeholder">${['🥇','🥈','🥉','🎵','🎶','🎼'][i]}</div>
+      <div class="song-info">
+        <div class="song-title">${song.title}</div>
+        <div class="song-artist">${song.artist}</div>
+        ${song.tag ? `<span class="song-tag">${song.tag}</span>` : ''}
+      </div>
+      <span class="play-icon">▶️</span>
+      <div class="equalizer">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+    </a>
+  `).join('');
+
+  section.innerHTML = `
+    <div class="year-badge">
+      <span class="fire">🔥</span> ${year}
+    </div>
+    <div class="song-grid">${grid}</div>
+  `;
+
+  songList.appendChild(section);
+});
+
+// ==================== 滚动浮现动画 ====================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// 键盘快捷键
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'm' || e.key === 'M') {
+    // 随机点击一首歌
+    const cards = document.querySelectorAll('.song-card');
+    if (cards.length) {
+      const random = cards[Math.floor(Math.random() * cards.length)];
+      random.click();
+    }
+  }
+});
+
+console.log('%c🎵 近10年爆火歌曲 %c| %c点击任意卡片开始听歌~',
+  'font-size:1.3em;color:#1db954;', '', 'color:#ffd700;');
+console.log('%c按 M 键随机播放一首歌', 'color:#999;font-style:italic;');
+</script>
+
+</body>
+</html>

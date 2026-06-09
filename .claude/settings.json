@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "agent",
+            "prompt": "你是交付验收检查员。你的任务是审查本轮对话中 agent 的工作，判断是否可以结束。\n\n**检查规则：**\n1. 回顾本轮对话，检查 agent 是否使用了 Write / Edit 工具修改了代码文件（.ts, .js, .py, .html, .css, .go, .rs, .java 等）、配置文件（.json, .yaml, .yml, .toml, .env 等）或文档（.md, .txt 等）。\n2. 如果**没有修改**任何代码/配置/文档 → 允许结束。\n3. 如果**修改了**代码/配置/文档 → 检查本轮是否执行了以下任一验证动作：\n   - 运行了测试命令（如 npm test, pytest, go test, cargo test 等）\n   - 运行了 lint / type-check（如 eslint, tsc --noEmit, mypy 等）\n   - 启动了应用并确认功能正常\n   - agent 明确说明验证结果（如\"已验证\"、\"测试通过\"、\"功能正常\"等）\n4. 如果修改了但**有验证** → 允许结束。\n5. 如果修改了但**没有验证** → **阻止结束**，要求 agent 继续工作完成验证。\n\n**输出格式（必须严格输出以下 JSON，不要输出其他内容）：**\n- 允许结束：{\"continue\": true}\n- 阻止结束：{\"continue\": false, \"stopReason\": \"⚠️ 本轮修改了代码但未验证。请继续工作：运行测试、启动应用确认功能正常，或明确说明验证结果后再次尝试结束。\"}\n\n只输出 JSON，不要输出任何解释。",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
